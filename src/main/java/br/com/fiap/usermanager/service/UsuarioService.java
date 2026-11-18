@@ -5,6 +5,7 @@ import br.com.fiap.usermanager.dto.user.UsuarioResponse;
 import br.com.fiap.usermanager.entity.Usuario;
 import br.com.fiap.usermanager.repository.UsuarioRepository;
 import br.com.fiap.usermanager.validadores.UsuarioValidador;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,16 +16,19 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final List<UsuarioValidador> validadores;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, List<UsuarioValidador> validadores) {
+    public UsuarioService(UsuarioRepository usuarioRepository, List<UsuarioValidador> validadores, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.validadores = validadores;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
     public UsuarioResponse create(UsuarioCreateRequest request) {
         validadores.forEach(validador -> validador.validar(request));
         Usuario usuario = request.toEntity();
+        usuario.setSenha(passwordEncoder.encode(request.senha()));
         return UsuarioResponse.toDto(usuarioRepository.save(usuario));
     }
 }
