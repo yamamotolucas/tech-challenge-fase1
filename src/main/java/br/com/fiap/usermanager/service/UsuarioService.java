@@ -2,6 +2,7 @@ package br.com.fiap.usermanager.service;
 
 import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
+import br.com.fiap.usermanager.entity.TipoUsuario;
 import br.com.fiap.usermanager.entity.Usuario;
 import br.com.fiap.usermanager.repository.UsuarioRepository;
 import br.com.fiap.usermanager.validadores.UsuarioValidador;
@@ -29,6 +30,8 @@ public class UsuarioService {
         validadores.forEach(validador -> validador.validar(request));
         Usuario usuario = request.toEntity();
         usuario.setSenha(passwordEncoder.encode(request.senha()));
+        usuario.setTipoUsuario(TipoUsuario.CLIENTE);
+
         return UsuarioResponse.toDto(usuarioRepository.save(usuario));
     }
 }
