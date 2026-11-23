@@ -1,4 +1,4 @@
-package br.com.fiap.usermanager.config.security;
+package br.com.fiap.usermanager.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
