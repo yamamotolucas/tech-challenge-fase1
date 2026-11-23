@@ -1,5 +1,6 @@
 package br.com.fiap.usermanager.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidationException(
-            MethodArgumentNotValidException ex
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request
     ) {
         Map<String, String> errors = new HashMap<>();
 
@@ -31,6 +33,7 @@ public class GlobalExceptionHandler {
 
         problem.setTitle("Erro de validação");
         problem.setProperty("errors", errors);
+        problem.setInstance(URI.create(request.getRequestURI()));
         problem.setType(URI.create("about:blank"));
 
         return ResponseEntity
@@ -38,4 +41,20 @@ public class GlobalExceptionHandler {
                 .body(problem);
     }
 
+
+    @ExceptionHandler(EmailDuplicadoException.class)
+    public ProblemDetail handleEmailDuplicado(EmailDuplicadoException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Email já cadastrado");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
+    }
+
+    @ExceptionHandler(LoginDuplicadoException.class)
+    public ProblemDetail handleEmailDuplicado(LoginDuplicadoException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Login já cadastrado");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
+    }
 }
