@@ -2,7 +2,6 @@ package br.com.fiap.usermanager.controller;
 
 import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
-import br.com.fiap.usermanager.entity.Usuario;
 import br.com.fiap.usermanager.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +33,6 @@ public class UsuarioController {
                 .path("/{id}")
                 .buildAndExpand(response.id())
                 .toUri();
-        return ResponseEntity.created(uri).build();
+        return ResponseEntity.created(uri).body(response);
     }
 }
