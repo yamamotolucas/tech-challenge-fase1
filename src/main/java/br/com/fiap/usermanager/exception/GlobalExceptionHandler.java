@@ -74,4 +74,9 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleUsuarioNaoEncontrado(UsuarioNaoEncontradoException ex, HttpServletRequest request) {
         return factory.criar(TipoErro.USUARIO_NAO_ENCONTRADO, request);
     }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleGenerico(Exception ex, HttpServletRequest request) {
+        return factory.criar(TipoErro.ERRO_INTERNO, request);
+    }
 }
