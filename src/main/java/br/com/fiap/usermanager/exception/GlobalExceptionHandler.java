@@ -5,6 +5,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.HashMap;
@@ -78,5 +79,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGenerico(Exception ex, HttpServletRequest request) {
         return factory.criar(TipoErro.ERRO_INTERNO, request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ProblemDetail handleParametroAusente(MissingServletRequestParameterException ex,
+                                                HttpServletRequest request) {
+        return factory.criar(TipoErro.VALIDACAO, "O parâmetro '" + ex.getParameterName() + "' é obrigatório.", request);
     }
 }
