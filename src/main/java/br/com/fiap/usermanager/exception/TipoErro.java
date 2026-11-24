@@ -14,7 +14,8 @@ public enum TipoErro {
     ACESSO_NEGADO(HttpStatus.FORBIDDEN, "Você não possui permissão para acessar este recurso.", "Acesso negado", "acesso-negado"),
     CONFLITO_DE_DADOS(HttpStatus.CONFLICT, "Já existe um registro com os dados únicos informados.", "Conflito de dados", "conflito-de-dados"),
     DADOS_INVALIDOS(HttpStatus.BAD_REQUEST, "Um ou mais dados informados são inválidos ou estão incompletos.", "Dados inválidos ou incompletos", "dados-invalidos"),
-    VIOLACAO_INTEGRIDADE(HttpStatus.BAD_REQUEST, "Violação de restrição no banco de dados.", "Violação de integridade de dados", "violacao-integridade");
+    VIOLACAO_INTEGRIDADE(HttpStatus.BAD_REQUEST, "Violação de restrição no banco de dados.", "Violação de integridade de dados", "violacao-integridade"),
+    USUARIO_NAO_ENCONTRADO(HttpStatus.NOT_FOUND, "Nenhum usuário encontrado com os dados informados.", "Usuário não encontrado", "usuario-nao-encontrado");
 
     private static final String BASE_URI = "http://localhost:8080/erros/";
 

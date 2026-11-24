@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(LoginDuplicadoException.class)
-    public ProblemDetail handleEmailDuplicado(LoginDuplicadoException ex, HttpServletRequest request) {
+    public ProblemDetail handleLoginDuplicado(LoginDuplicadoException ex, HttpServletRequest request) {
         return factory.criar(TipoErro.LOGIN_DUPLICADO, request);
     }
 
@@ -68,5 +68,10 @@ public class GlobalExceptionHandler {
         }
 
         return factory.criar(TipoErro.VIOLACAO_INTEGRIDADE, request);
+    }
+
+    @ExceptionHandler(UsuarioNaoEncontradoException.class)
+    public ProblemDetail handleUsuarioNaoEncontrado(UsuarioNaoEncontradoException ex, HttpServletRequest request) {
+        return factory.criar(TipoErro.USUARIO_NAO_ENCONTRADO, request);
     }
 }
