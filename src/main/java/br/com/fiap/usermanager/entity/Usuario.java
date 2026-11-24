@@ -1,12 +1,19 @@
 package br.com.fiap.usermanager.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "tb_usuarios")
-public class Usuario {
+public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,6 +32,7 @@ public class Usuario {
     private String senha;
 
     @Column(nullable = false)
+    @UpdateTimestamp
     private LocalDateTime ultimaAlteracao;
 
     @Column(nullable = false)
@@ -69,4 +77,12 @@ public class Usuario {
 
     public void setTipoUsuario(TipoUsuario tipoUsuario) {this.tipoUsuario = tipoUsuario;}
 
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {return List.of(new SimpleGrantedAuthority("ROLE_" + getTipoUsuario().name()));}
+
+    @Override
+    public String getPassword() {return this.senha;}
+
+    @Override
+    public String getUsername() {return this.login;}
 }
