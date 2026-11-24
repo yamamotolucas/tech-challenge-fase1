@@ -1,6 +1,7 @@
 package br.com.fiap.usermanager.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -66,6 +67,36 @@ public class GlobalExceptionHandler {
                 "Login ou senha inválidos."
         );
         problem.setTitle("Falha na autenticação");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setType(URI.create("about:blank"));
+        return problem;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        String rootMessage = ex.getMostSpecificCause().getMessage();
+        String lower = rootMessage != null ? rootMessage.toLowerCase() : "";
+
+        HttpStatus status;
+        String title;
+        String detail;
+
+        if (lower.contains("duplicate entry")) {
+            status = HttpStatus.CONFLICT;
+            title = "Conflito de dados";
+            detail = "Já existe um registro com os dados únicos informados.";
+        } else if (lower.contains("cannot be null") || lower.contains("data truncation") || lower.contains("foreign key constraint fails")) {
+            status = HttpStatus.BAD_REQUEST;
+            title = "Dados inválidos ou incompletos";
+            detail = rootMessage;
+        } else {
+            status = HttpStatus.BAD_REQUEST;
+            title = "Violação de integridade de dados";
+            detail = rootMessage != null ? rootMessage : "Violação de restrição no banco de dados.";
+        }
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setTitle(title);
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setType(URI.create("about:blank"));
         return problem;
