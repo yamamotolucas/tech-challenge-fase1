@@ -41,6 +41,8 @@ public class SecurityConfig {
                         .authenticationEntryPoint(customAuthenticationHandler)
                         .accessDeniedHandler(customAccessDeniedHandler))
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
+                        //error
+                        .requestMatchers("/error").permitAll()
 
                         //SWAGGER
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger.yaml").permitAll()
