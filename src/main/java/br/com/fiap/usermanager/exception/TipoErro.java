@@ -16,6 +16,8 @@ public enum TipoErro {
     DADOS_INVALIDOS(HttpStatus.BAD_REQUEST, "Um ou mais dados informados são inválidos ou estão incompletos.", "Dados inválidos ou incompletos", "dados-invalidos"),
     VIOLACAO_INTEGRIDADE(HttpStatus.BAD_REQUEST, "Violação de restrição no banco de dados.", "Violação de integridade de dados", "violacao-integridade"),
     USUARIO_NAO_ENCONTRADO(HttpStatus.NOT_FOUND, "Nenhum usuário encontrado com os dados informados.", "Usuário não encontrado", "usuario-nao-encontrado"),
+    SENHA_ATUAL_INCORRETA(HttpStatus.BAD_REQUEST, "A senha atual informada está incorreta.", "Senha atual incorreta", "senha-atual-incorreta"),
+    SENHA_IGUAL_ATUAL(HttpStatus.BAD_REQUEST, "A nova senha deve ser diferente da atual.", "Senha inválida", "senha-igual-atual"),
     ERRO_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado. Tente novamente mais tarde.", "Erro interno", "erro-interno");
 
     private static final String BASE_URI = "http://localhost:8080/erros/";

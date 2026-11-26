@@ -1,6 +1,8 @@
 package br.com.fiap.usermanager.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -15,6 +17,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private final ProblemDetailFactory factory;
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     public GlobalExceptionHandler(ProblemDetailFactory factory) {
         this.factory = factory;
@@ -78,6 +81,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGenerico(Exception ex, HttpServletRequest request) {
+        log.error("Erro não tratado em {} {}", request.getMethod(), request.getRequestURI(), ex);
         return factory.criar(TipoErro.ERRO_INTERNO, request);
     }
 
@@ -85,5 +89,15 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleParametroAusente(MissingServletRequestParameterException ex,
                                                 HttpServletRequest request) {
         return factory.criar(TipoErro.VALIDACAO, "O parâmetro '" + ex.getParameterName() + "' é obrigatório.", request);
+    }
+
+    @ExceptionHandler(SenhaAtualIncorretaException.class)
+    public ProblemDetail handleSenhaAtualIncorreta(SenhaAtualIncorretaException ex, HttpServletRequest request) {
+        return factory.criar(TipoErro.SENHA_ATUAL_INCORRETA, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(SenhaIgualAtualException.class)
+    public ProblemDetail handleSenhaIgualAtual(SenhaIgualAtualException ex, HttpServletRequest request) {
+        return factory.criar(TipoErro.SENHA_IGUAL_ATUAL, ex.getMessage(), request);
     }
 }
