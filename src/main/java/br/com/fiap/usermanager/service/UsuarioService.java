@@ -1,9 +1,12 @@
 package br.com.fiap.usermanager.service;
 
+import br.com.fiap.usermanager.dto.user.AtualizarSenhaRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
 import br.com.fiap.usermanager.entity.TipoUsuario;
 import br.com.fiap.usermanager.entity.Usuario;
+import br.com.fiap.usermanager.exception.SenhaAtualIncorretaException;
+import br.com.fiap.usermanager.exception.SenhaIgualAtualException;
 import br.com.fiap.usermanager.exception.UsuarioNaoEncontradoException;
 import br.com.fiap.usermanager.repository.UsuarioRepository;
 import br.com.fiap.usermanager.validadores.UsuarioValidador;
@@ -47,5 +50,21 @@ public class UsuarioService {
         }
 
         return usuarios.map(UsuarioResponse::toDto);
+    }
+
+    @Transactional
+    public void atualizarSenha(Usuario usuario, AtualizarSenhaRequest request) {
+        Usuario usuarioSalvo = usuarioRepository.findById(usuario.getId())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado."));
+
+        if (!passwordEncoder.matches(request.senhaAtual(), usuarioSalvo.getSenha()))
+            throw new SenhaAtualIncorretaException("A senha atual informada está incorreta.");
+
+
+        if (passwordEncoder.matches(request.novaSenha(), usuarioSalvo.getSenha()))
+            throw new SenhaIgualAtualException("A nova senha deve ser diferente da atual.");
+
+
+        usuarioSalvo.setSenha(passwordEncoder.encode(request.novaSenha()));
     }
 }
