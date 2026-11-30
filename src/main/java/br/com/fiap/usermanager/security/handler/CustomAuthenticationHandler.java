@@ -1,6 +1,7 @@
 package br.com.fiap.usermanager.security.handler;
 
 import br.com.fiap.usermanager.exception.ProblemDetailFactory;
+import br.com.fiap.usermanager.exception.SessaoInvalidaException;
 import br.com.fiap.usermanager.exception.TipoErro;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,16 +26,17 @@ public class CustomAuthenticationHandler implements AuthenticationEntryPoint {
     }
 
     @Override
-    public void commence(HttpServletRequest request,
-                         HttpServletResponse response,
+    public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException ex) throws IOException {
 
-        ProblemDetail problem = factory.criar(TipoErro.NAO_AUTENTICADO, request);
+        boolean sessaoInvalida = request.getAttribute("auth.erro") instanceof SessaoInvalidaException;
+        TipoErro tipo = sessaoInvalida ? TipoErro.SESSAO_INVALIDA : TipoErro.NAO_AUTENTICADO;
+
+        ProblemDetail problem = factory.criar(tipo, request);
 
         response.setStatus(problem.getStatus());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-
         objectMapper.writeValue(response.getOutputStream(), problem);
     }
 }
