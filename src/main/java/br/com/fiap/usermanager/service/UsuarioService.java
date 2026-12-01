@@ -79,4 +79,12 @@ public class UsuarioService {
 
         return UsuarioResponse.toDto(usuarioSalvo);
     }
+
+    @Transactional
+    public void excluir(Usuario logado) {
+        Usuario usuario = usuarioRepository.findById(logado.getId())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado."));
+
+        usuarioRepository.delete(usuario);
+    }
 }
