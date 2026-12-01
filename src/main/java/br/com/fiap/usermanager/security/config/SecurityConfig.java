@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,"/api/v1/usuario").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/usuario").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario/senha").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario").permitAll()
 
                         .anyRequest()
                         .authenticated())
