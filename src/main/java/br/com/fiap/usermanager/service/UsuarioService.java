@@ -2,6 +2,7 @@ package br.com.fiap.usermanager.service;
 
 import br.com.fiap.usermanager.dto.user.AtualizarSenhaRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
+import br.com.fiap.usermanager.dto.user.UsuarioPatchRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
 import br.com.fiap.usermanager.entity.TipoUsuario;
 import br.com.fiap.usermanager.entity.Usuario;
@@ -66,5 +67,16 @@ public class UsuarioService {
 
 
         usuarioSalvo.setSenha(passwordEncoder.encode(request.novaSenha()));
+    }
+
+    @Transactional
+    public UsuarioResponse atualizar(Usuario usuario, UsuarioPatchRequest request) {
+        Usuario usuarioSalvo = usuarioRepository.findById(usuario.getId())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado."));
+
+        validadores.forEach(v -> v.validar(request, usuario));
+        request.aplicarEm(usuarioSalvo);
+
+        return UsuarioResponse.toDto(usuarioSalvo);
     }
 }
