@@ -30,7 +30,7 @@ public record UsuarioCreateRequest(
         @NotNull(message = "O endereço é obrigatório.")
         @Valid
         EnderecoCreateRequest endereco
-) {
+) implements DadosUnicosValidacaoUsuario {
     public Usuario toEntity() {
         Usuario usuario = new Usuario();
         usuario.setNome(nome);
