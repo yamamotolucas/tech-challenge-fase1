@@ -65,4 +65,10 @@ public class UsuarioController {
     ) {
         return ResponseEntity.ok(usuarioService.atualizar(usuario, request));
     }
+
+    @DeleteMapping
+    public ResponseEntity<Void> excluir(@AuthenticationPrincipal Usuario usuario) {
+        usuarioService.excluir(usuario);
+        return ResponseEntity.noContent().build();
+    }
 }
