@@ -45,17 +45,23 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
 
                         //SWAGGER
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger.yaml").permitAll()
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/swagger.yaml",
+                                "/swagger-ui.html"
+                        ).permitAll()
 
-                        //AUTH
+                        //LOGIN
                         .requestMatchers(HttpMethod.POST,"/api/v1/auth/**").permitAll()
 
-                        //USUARIO
+                        //CADASTRO PUBLICO USUARIO
                         .requestMatchers(HttpMethod.POST,"/api/v1/usuario").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/usuario").permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario/senha").permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/usuario/").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/usuario").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario/senha").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/usuario/").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
 
                         .anyRequest()
                         .authenticated())
