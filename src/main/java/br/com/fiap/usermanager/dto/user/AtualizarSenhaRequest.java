@@ -10,6 +10,7 @@ public record AtualizarSenhaRequest(
         String senhaAtual,
 
         @NotBlank(message = "A nova senha é obrigatória.")
+        @Size(min = 8, max = 72, message = "A nova senha deve ter entre 8 e 72 caracteres.")
         String novaSenha,
 
         @NotBlank(message = "A confirmação da nova senha é obrigatória.")
