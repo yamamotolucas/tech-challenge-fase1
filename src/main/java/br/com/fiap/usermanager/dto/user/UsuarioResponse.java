@@ -1,6 +1,6 @@
 package br.com.fiap.usermanager.dto.user;
 
-import br.com.fiap.usermanager.entity.Endereco;
+import br.com.fiap.usermanager.dto.endereco.EnderecoResponse;
 import br.com.fiap.usermanager.entity.TipoUsuario;
 import br.com.fiap.usermanager.entity.Usuario;
 
@@ -10,7 +10,7 @@ public record UsuarioResponse(
         String email,
         String login,
         TipoUsuario tipoUsuario,
-        Endereco endereco
+        EnderecoResponse endereco
 ) {
 
     public static UsuarioResponse toDto(Usuario usuario) {
@@ -20,7 +20,7 @@ public record UsuarioResponse(
                 usuario.getEmail(),
                 usuario.getLogin(),
                 usuario.getTipoUsuario(),
-                usuario.getEndereco()
+                EnderecoResponse.toDto(usuario.getEndereco())
         );
     }
 }
