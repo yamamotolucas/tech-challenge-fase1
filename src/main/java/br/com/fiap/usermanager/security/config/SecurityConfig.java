@@ -61,7 +61,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/usuario").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario/senha").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/usuario").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/usuario/").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/usuario").hasAnyRole("CLIENTE", "DONO_RESTAURANTE")
 
                         .anyRequest()
                         .authenticated())
