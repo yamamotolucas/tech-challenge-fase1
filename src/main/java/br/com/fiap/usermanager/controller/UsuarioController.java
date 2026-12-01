@@ -2,6 +2,7 @@ package br.com.fiap.usermanager.controller;
 
 import br.com.fiap.usermanager.dto.user.AtualizarSenhaRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
+import br.com.fiap.usermanager.dto.user.UsuarioPatchRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
 import br.com.fiap.usermanager.entity.Usuario;
 import br.com.fiap.usermanager.service.UsuarioService;
@@ -55,5 +56,13 @@ public class UsuarioController {
     ) {
         usuarioService.atualizarSenha(usuario, request);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping
+    public ResponseEntity<UsuarioResponse> atualizar(
+            @AuthenticationPrincipal Usuario usuario,
+            @RequestBody @Valid UsuarioPatchRequest request
+    ) {
+        return ResponseEntity.ok(usuarioService.atualizar(usuario, request));
     }
 }
