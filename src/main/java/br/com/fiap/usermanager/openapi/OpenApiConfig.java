@@ -12,6 +12,9 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 @Configuration
 public class OpenApiConfig {
 
@@ -48,14 +51,12 @@ public class OpenApiConfig {
                                   "instance": "/api/v1/usuario",
                                   "errors": { "email": "Informe um e-mail válido." }
                                 }"""))
-                        .addResponses("NaoAutenticado", problema("Token ausente, inválido ou expirado", """
-                                {
-                                  "type": "http://localhost:8080/erros/nao-autenticado",
-                                  "title": "Não autenticado",
-                                  "status": 401,
-                                  "detail": "Autenticação necessária para acessar este recurso.",
-                                  "instance": "/api/v1/usuario"
-                                }"""))
+                        .addResponses("NaoAutenticado", problema(
+                                "Token ausente, inválido ou sessão inválida",
+                                exemplosNaoAutenticado()))
+                        .addResponses("Conflito", problema(
+                                "Email ou login já cadastrado",
+                                exemplosConflito()))
                         .addResponses("AcessoNegado", problema("Perfil sem permissão para o recurso", """
                                 {
                                   "type": "http://localhost:8080/erros/acesso-negado",
@@ -74,10 +75,55 @@ public class OpenApiConfig {
                                 }""")));
     }
 
+    private Map<String, String> exemplosNaoAutenticado() {
+        Map<String, String> exemplos = new LinkedHashMap<>();
+        exemplos.put("Não autenticado (sem token ou token inválido)", """
+                {
+                  "type": "http://localhost:8080/erros/nao-autenticado",
+                  "title": "Não autenticado",
+                  "status": 401,
+                  "detail": "Autenticação necessária para acessar este recurso.",
+                  "instance": "/api/v1/usuario"
+                }""");
+        exemplos.put("Sessão inválida (usuário do token não existe mais)", """
+                {
+                  "type": "http://localhost:8080/erros/sessao-invalida",
+                  "title": "Sessão inválida",
+                  "status": 401,
+                  "detail": "Sua sessão é inválida ou expirou. Faça login novamente.",
+                  "instance": "/api/v1/usuario"
+                }""");
+        return exemplos;
+    }
+
+    private Map<String, String> exemplosConflito() {
+        Map<String, String> exemplos = new LinkedHashMap<>();
+        exemplos.put("Email duplicado", """
+                {
+                  "type": "http://localhost:8080/erros/email-duplicado",
+                  "title": "Email já cadastrado",
+                  "status": 409,
+                  "detail": "Este email já está em uso.",
+                  "instance": "/api/v1/usuario"
+                }""");
+        exemplos.put("Login duplicado", """
+                {
+                  "type": "http://localhost:8080/erros/login-duplicado",
+                  "title": "Login já cadastrado",
+                  "status": 409,
+                  "detail": "Este login já está em uso.",
+                  "instance": "/api/v1/usuario"
+                }""");
+        return exemplos;
+    }
+
     private ApiResponse problema(String descricao, String exemplo) {
-        MediaType mediaType = new MediaType()
-                .schema(new ObjectSchema())
-                .addExamples("exemplo", new Example().value(exemplo));
+        return problema(descricao, Map.of("exemplo", exemplo));
+    }
+
+    private ApiResponse problema(String descricao, Map<String, String> exemplos) {
+        MediaType mediaType = new MediaType().schema(new ObjectSchema());
+        exemplos.forEach((nome, json) -> mediaType.addExamples(nome, new Example().value(json)));
         return new ApiResponse()
                 .description(descricao)
                 .content(new Content().addMediaType("application/problem+json", mediaType));
