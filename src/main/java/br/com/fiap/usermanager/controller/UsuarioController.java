@@ -5,6 +5,7 @@ import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioPatchRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
 import br.com.fiap.usermanager.entity.Usuario;
+import br.com.fiap.usermanager.openapi.docs.UsuarioControllerDocs;
 import br.com.fiap.usermanager.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -20,7 +21,7 @@ import java.net.URI;
 
 @RestController
 @RequestMapping("/api/v1/usuario")
-public class UsuarioController {
+public class UsuarioController implements UsuarioControllerDocs {
 
     private final UsuarioService usuarioService;
 
