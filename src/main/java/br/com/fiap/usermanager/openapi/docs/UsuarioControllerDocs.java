@@ -1,11 +1,11 @@
 package br.com.fiap.usermanager.openapi.docs;
 
-import br.com.fiap.usermanager.config.OpenApiConfig;
 import br.com.fiap.usermanager.dto.user.AtualizarSenhaRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioCreateRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioPatchRequest;
 import br.com.fiap.usermanager.dto.user.UsuarioResponse;
 import br.com.fiap.usermanager.entity.Usuario;
+import br.com.fiap.usermanager.openapi.OpenApiConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
