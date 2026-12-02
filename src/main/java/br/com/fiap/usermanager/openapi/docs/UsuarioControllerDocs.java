@@ -27,17 +27,21 @@ public interface UsuarioControllerDocs {
     @ApiResponse(responseCode = "201", description = "Usuário criado",
             content = @Content(mediaType = "application/json",
                     examples = @ExampleObject(value = EXEMPLO_USUARIO)))
-    @ApiResponse(responseCode = "400", ref = "#/components/responses/Validacao")
-    @ApiResponse(responseCode = "409", description = "Email ou login já cadastrado",
+    @ApiResponse(responseCode = "400", description = "Dados inválidos",
             content = @Content(mediaType = "application/problem+json",
                     examples = @ExampleObject(value = """
                             {
-                              "type": "http://localhost:8080/erros/email-duplicado",
-                              "title": "Email já cadastrado",
-                              "status": 409,
-                              "detail": "Email já cadastrado",
-                              "instance": "/api/v1/usuario"
+                              "type": "http://localhost:8080/erros/validacao",
+                              "title": "Erro de validação",
+                              "status": 400,
+                              "detail": "Um ou mais campos possuem valores inválidos.",
+                              "instance": "/api/v1/usuario",
+                              "errors": {
+                                "nome": "O nome deve ter entre 3 e 100 caracteres.",
+                                "senha": "A senha deve ter entre 8 e 72 caracteres."
+                              }
                             }""")))
+    @ApiResponse(responseCode = "409", ref = "#/components/responses/Conflito")
     @ApiResponse(responseCode = "500", ref = "#/components/responses/ErroInterno")
     ResponseEntity<UsuarioResponse> create(UsuarioCreateRequest request);
 
@@ -130,19 +134,20 @@ public interface UsuarioControllerDocs {
     @ApiResponse(responseCode = "200", description = "Usuário atualizado",
             content = @Content(mediaType = "application/json",
                     examples = @ExampleObject(value = EXEMPLO_USUARIO)))
-    @ApiResponse(responseCode = "400", ref = "#/components/responses/Validacao")
-    @ApiResponse(responseCode = "401", ref = "#/components/responses/NaoAutenticado")
-    @ApiResponse(responseCode = "403", ref = "#/components/responses/AcessoNegado")
-    @ApiResponse(responseCode = "409", description = "Email ou login já pertence a outro usuário",
+    @ApiResponse(responseCode = "400", description = "Dados inválidos",
             content = @Content(mediaType = "application/problem+json",
                     examples = @ExampleObject(value = """
                             {
-                              "type": "http://localhost:8080/erros/login-duplicado",
-                              "title": "Login já cadastrado",
-                              "status": 409,
-                              "detail": "Este login já está em uso.",
-                              "instance": "/api/v1/usuario"
+                              "type": "http://localhost:8080/erros/validacao",
+                              "title": "Erro de validação",
+                              "status": 400,
+                              "detail": "Um ou mais campos possuem valores inválidos.",
+                              "instance": "/api/v1/usuario",
+                              "errors": { "login": "O login deve ter entre 3 e 50 caracteres." }
                             }""")))
+    @ApiResponse(responseCode = "401", ref = "#/components/responses/NaoAutenticado")
+    @ApiResponse(responseCode = "403", ref = "#/components/responses/AcessoNegado")
+    @ApiResponse(responseCode = "409", ref = "#/components/responses/Conflito")
     @ApiResponse(responseCode = "500", ref = "#/components/responses/ErroInterno")
     ResponseEntity<UsuarioResponse> atualizar(
             @Parameter(hidden = true) Usuario usuario,
@@ -151,7 +156,8 @@ public interface UsuarioControllerDocs {
 
     @Operation(
             summary = "Exclui a conta do usuário logado",
-            description = "**Perfis:** CLIENTE, DONO_RESTAURANTE.",
+            description = "Exclui a conta e os dados do usuário. Depois da exclusão, o mesmo token "
+                    + "passa a retornar 401 `sessao-invalida`. **Perfis:** CLIENTE, DONO_RESTAURANTE.",
             security = @SecurityRequirement(name = OpenApiConfig.BEARER)
     )
     @ApiResponse(responseCode = "204", description = "Usuário excluído, sem corpo")
