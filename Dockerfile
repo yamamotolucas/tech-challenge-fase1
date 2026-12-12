@@ -1,5 +1,8 @@
 # ---------- 1. deps: baixa as dependências ----------
 FROM maven:3.9-eclipse-temurin-21 AS deps
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 COPY pom.xml .
 RUN --mount=type=cache,target=/root/.m2 \
@@ -13,6 +16,10 @@ RUN --mount=type=cache,target=/root/.m2 \
 
 # ---------- 3. runtime: imagem final, só com JRE + jar ----------
 FROM eclipse-temurin:21-jre-alpine AS runtime
+
+# Atualiza os pacotes do Alpine
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 RUN addgroup -S spring && adduser -S spring -G spring
